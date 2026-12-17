@@ -1,5 +1,5 @@
 # Product Requirements: IES - Information System
-Last updated: 17 Dec 2026 · Owner: Product Owner · Client: International Engineering school
+Last updated: 17 Dec 2026 · Owner: Product Owner · Client: International Engineering School
 
 ## Product Goal
 > นักศึกษาคณะวิศวกรรมศาสตร์สามารถทราบเอกสารที่ต้องเตรียม กรอกหรืออัปโหลด และส่งเอกสารขออนุมัติเดินทางไปต่างประเทศพร้อมติดตามสถานะได้ในระบบ ขณะที่ภาควิชาและศูนย์อินเตอร์สามารถตรวจสอบ อนุมัติ และออกเอกสารหลักพร้อมลิงก์เอกสารแนบได้ครบถ้วนภายในระยะเวลาที่กำหนด
