@@ -9,3 +9,4 @@ about: A Product Backlog item
 ## Acceptance criteria
 - [ ] Given .... , when .... then
 - [ ] Given .... , when .... then
+- [ ] fail case : 
