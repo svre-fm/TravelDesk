@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [develop]
   push:
-    branches: [main, develop, Environment_test]
+    branches: [main, develop, Environment_test , chore/deploy]
 
 permissions:
   contents: read
