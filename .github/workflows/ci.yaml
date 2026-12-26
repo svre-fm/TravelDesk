@@ -42,3 +42,23 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm audit --audit-level=high
+
+#CD part 
+  publish:
+    needs: [web, api]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          REPO="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for app in web api; do
+            docker build -t "$REPO-$app:develop" "apps/$app"
+            docker push "$REPO-$app:develop"
+          done

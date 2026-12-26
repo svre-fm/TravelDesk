@@ -1,0 +1,32 @@
+name: se06app
+services:
+  db:
+    image: postgres:18-alpine
+    restart: always
+    env_file: .env
+    volumes:
+      - data:/var/lib/postgresql
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 20
+  backend:
+    image: ${BACKEND_IMAGE_NAME}
+    restart: always
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    command: sh -c "npm run db:migrate && node dist/index.js"
+    depends_on:
+      db: { condition: service_healthy }
+  frontend:
+    image: ${FRONTEND_IMAGE_NAME}
+    restart: always
+    environment:
+      NGINX_PROXY: http://backend:3000
+    ports: ["6006:6000"]
+    depends_on: [backend]
+volumes:
+  data:
