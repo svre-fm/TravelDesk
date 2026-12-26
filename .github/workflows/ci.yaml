@@ -45,7 +45,7 @@ jobs:
 
 #CD part 
   publish:
-    needs: [web, api]
+    needs: [web, api ,smoke]
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     permissions:
@@ -62,3 +62,25 @@ jobs:
             docker build -t "$REPO-$app:develop" "apps/$app"
             docker push "$REPO-$app:develop"
           done
+
+  smoke:
+    needs: [web, api]
+    runs-on: ubuntu-latest
+    env:
+      BACKEND_IMAGE_NAME: smoke-api
+      FRONTEND_IMAGE_NAME: smoke-web
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          printf '%s\n' POSTGRES_USER=postgres POSTGRES_PASSWORD=test1 POSTGRES_DB=app \
+            POSTGRES_APP_USER=app POSTGRES_APP_PASSWORD=test2 > .env
+      - run: docker build -t smoke-api apps/api
+      - run: docker build -t smoke-web apps/web
+      - run: docker compose -f docker-compose.prod.yml up -d
+      - run: |
+          sleep 30
+          id=$(docker compose -f docker-compose.prod.yml ps -aq backend)
+          test "$(docker inspect -f '{{.State.Running}} {{.RestartCount}}' "$id")" = "true 0"
+          curl -fsS http://localhost:6006 > /dev/null
+      - if: failure()
+        run: docker compose -f docker-compose.prod.yml logs
